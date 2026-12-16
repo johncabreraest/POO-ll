@@ -246,6 +246,8 @@ def reporte_general(libros, prestamos):
     print(f"Total de libros       : {total_libros}")
     print(f"Libros disponibles    : {disponibles}")
     print(f"Libros prestados      : {prestados}")
+    for p in prestamos:
+        print(p.estudiante)
     print(f"Préstamos registrados : {len(prestamos)}")
     print(f"Préstamos activos     : {activos}")
     print(f"Porcentaje prestados  : {porcentaje:.1f} %")
