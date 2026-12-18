@@ -1,81 +1,60 @@
-import os
+from pathlib import Path
 from PyQt6 import uic
-from PyQt6.QtWidgets import (
-    QMainWindow,
-    QTableWidgetItem,
-    QMessageBox,
-    QDialog,
-    QVBoxLayout,
-)
-
-CARPETA = os.path.dirname(os.path.abspath(__file__))
+from PyQt6.QtWidgets import QMainWindow, QMessageBox, QTableWidgetItem
 
 
-class Vista(QMainWindow):
+class VistaPaquetes(QMainWindow):
     def __init__(self):
         super().__init__()
-        uic.loadUi(os.path.join(CARPETA, "ventana.ui"), self)
+        ui_path = Path(__file__).with_name("ventana.ui")
+        uic.loadUi(str(ui_path), self)
 
-    # ----- pedir datos -----
-    def pedir_registro(self):
-        return (
-            self.txt_titulo.text(),
-            self.txt_autor.text(),
-            self.spn_ejemplares.value(),
-        )
+    def datos_registro(self):
+        destino = self.txt_destino.text()
+        precio_texto = self.txt_precio.text().strip()
+        cupos = self.spn_cupos.value()
+        try:
+            precio = float(precio_texto)
+        except ValueError:
+            raise ValueError("Ingrese un precio numérico válido.")
+        return destino, precio, cupos
 
-    def pedir_operacion(self):
-        return self.spn_codigo.value(), self.spn_cantidad.value()
+    def datos_reserva(self):
+        codigo = self.spn_codigo_reserva.value()
+        cantidad = self.spn_cantidad_reserva.value()
+        return codigo, cantidad
 
-    # ----- mostrar -----
-    def mostrar(self, lista):
-        self.tabla.setRowCount(len(lista))
-        for fila, libro in enumerate(lista):
-            valores = [libro.codigo, libro.titulo, libro.autor, libro.ejemplares]
-            for col, valor in enumerate(valores):
-                self.tabla.setItem(fila, col, QTableWidgetItem(str(valor)))
+    def mostrar_tabla(self, paquetes):
+        self.tabla.setRowCount(0)
+        for fila, p in enumerate(paquetes):
+            self.tabla.insertRow(fila)
+            valores = [
+                str(p.codigo),
+                p.destino,
+                f"{p.precio:.2f}",
+                str(p.cupos),
+            ]
+            for col, val in enumerate(valores):
+                self.tabla.setItem(fila, col, QTableWidgetItem(val))
 
     def limpiar_registro(self):
-        self.txt_titulo.clear()
-        self.txt_autor.clear()
-        self.spn_ejemplares.setValue(0)
+        self.txt_destino.clear()
+        self.txt_precio.clear()
+        self.spn_cupos.setValue(1)
+        self.txt_destino.setFocus()
 
-    def mensaje(self, texto):
-        QMessageBox.information(self, "Biblioteca del Barrio", texto)
+    def mostrar_info(self, mensaje: str):
+        QMessageBox.information(self, "Paquetes", mensaje)
 
-    def error(self, texto):
-        QMessageBox.warning(self, "Error", f"Error: {texto}")
+    def mostrar_error(self, mensaje: str):
+        QMessageBox.warning(self, "Error", mensaje)
 
-    def confirmar(self, texto):
-        r = QMessageBox.question(self, "Confirmar", texto)
-        return r == QMessageBox.StandardButton.Yes
-
-    # ----- gráfico -----
-    def mostrar_grafico(self, lista):
-        try:
-            import sys
-            import plotly.graph_objects as go
-            from grafico_plotly import GraficoPlotly
-        except ImportError as e:
-            print("SYS.EXECUTABLE:", sys.executable)
-            print("DETALLE IMPORTERROR:", repr(e))
-            self.error(f"instale plotly y PyQt6-WebEngine: pip install plotly PyQt6-WebEngine\n({e})")
-            return
-
-
-        dialogo = QDialog(self)
-        dialogo.setWindowTitle("Ejemplares por libro")
-        dialogo.resize(640, 420)
-        grafico = GraficoPlotly(dialogo)
-        QVBoxLayout(dialogo).addWidget(grafico)
-        fig = go.Figure(
-            go.Bar(
-                x=[libro.titulo for libro in lista],
-                y=[libro.ejemplares for libro in lista],
-                text=[libro.ejemplares for libro in lista],
-                marker_color="#3B4CB0",
-            )
+    def confirmar(self, mensaje: str) -> bool:
+        respuesta = QMessageBox.question(
+            self,
+            "Confirmar",
+            mensaje,
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
         )
-        fig.update_layout(title="Ejemplares disponibles", template="plotly_white")
-        grafico.mostrar(fig)
-        dialogo.exec()
+        return respuesta == QMessageBox.StandardButton.Yes

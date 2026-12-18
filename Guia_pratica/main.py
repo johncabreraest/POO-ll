@@ -1,17 +1,18 @@
 import sys
-from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QApplication
-import PyQt6.QtWebEngineWidgets  # debe ir antes de crear QApplication
+from modelo import GestorPaquetes
+from vista import VistaPaquetes
+from controlador import ControladorPaquetes
 
-from modelo import GestorLibro
-from vista import Vista
-from controlador import Controlador
 
-if __name__ == "__main__":
-    QApplication.setAttribute(Qt.ApplicationAttribute.AA_ShareOpenGLContexts)
+def main():
     app = QApplication(sys.argv)
-    modelo = GestorLibro()
-    vista = Vista()
-    controlador = Controlador(modelo, vista)
+    modelo = GestorPaquetes()
+    vista = VistaPaquetes()
+    controlador = ControladorPaquetes(modelo, vista)
     vista.show()
     sys.exit(app.exec())
+
+
+if __name__ == "__main__":
+    main()

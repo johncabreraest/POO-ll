@@ -1,49 +1,56 @@
-class Libro:
-    def __init__(self, codigo, titulo, autor, ejemplares):
-        self.codigo = codigo
-        self.titulo = titulo
-        self.autor = autor
-        self.ejemplares = ejemplares
+class Paquete:
+    def __init__(self, codigo: int, destino: str, precio: float, cupos: int):
+        destino_limpio = destino.strip()
+        if not destino_limpio:
+            raise ValueError("El destino no puede estar vacío.")
+        if precio <= 0:
+            raise ValueError("El precio debe ser mayor que cero.")
+        if cupos < 0:
+            raise ValueError("Los cupos no pueden ser negativos.")
 
-    def prestar(self, cantidad):
-        if cantidad <= 0:
-            raise ValueError("la cantidad debe ser mayor que cero.")
-        if cantidad > self.ejemplares:
-            raise ValueError(f"solo hay {self.ejemplares} ejemplares.")
-        self.ejemplares -= cantidad
+        self.codigo = int(codigo)
+        self.destino = destino_limpio
+        self.precio = float(precio)
+        self.cupos = int(cupos)
 
+    def reservar(self, cantidad: int) -> bool:
+        if cantidad <= 0 or cantidad > self.cupos:
+            raise ValueError(f"Solo hay {self.cupos} cupos disponibles.")
+        self.cupos -= int(cantidad)
+        return True
 
-class GestorLibro:
-    def __init__(self):
-        self.libros = [
-            Libro(1, "Python para todos", "Charles Severance", 5),
-            Libro(2, "Aprende Java", "Ana Torres", 3),
-        ]
-
-    def registrar(self, titulo, autor, ejemplares):
-        if titulo.strip() == "":
-            raise ValueError("escriba el campo «Título».")
-        if autor.strip() == "":
-            raise ValueError("escriba el campo «Autor».")
-        if ejemplares <= 0:
-            raise ValueError("los ejemplares deben ser mayor que cero.")
-
-        nuevo = Libro(
-            len(self.libros) + 1,
-            titulo.strip(),
-            autor.strip(),
-            ejemplares,
+    def __str__(self) -> str:
+        return (
+            f"Código: {self.codigo} | Destino: {self.destino} | "
+            f"Precio: ${self.precio:.2f} | Cupos: {self.cupos}"
         )
-        self.libros.append(nuevo)
-        return nuevo
 
-    def buscar(self, codigo):
-        for libro in self.libros:
-            if libro.codigo == codigo:
-                return libro
-        raise ValueError("no existe ese código.")
 
-    def prestar(self, codigo, cantidad):
-        libro = self.buscar(codigo)
-        libro.prestar(cantidad)
-        return libro
+class GestorPaquetes:
+    def __init__(self):
+        self.paquetes: list[Paquete] = []
+        self._siguiente_codigo = 1
+
+    def cargar_iniciales(self):
+        if not self.paquetes:
+            self.registrar("Galapagos", 950.00, 20)
+            self.registrar("Montañita", 180.00, 30)
+
+    def registrar(self, destino: str, precio: float, cupos: int) -> Paquete:
+        paquete = Paquete(self._siguiente_codigo, destino, precio, cupos)
+        self.paquetes.append(paquete)
+        self._siguiente_codigo += 1
+        return paquete
+
+    def buscar_por_codigo(self, codigo: int) -> Paquete | None:
+        for p in self.paquetes:
+            if p.codigo == codigo:
+                return p
+        return None
+
+    def reservar_cupos(self, codigo: int, cantidad: int) -> Paquete:
+        paquete = self.buscar_por_codigo(codigo)
+        if paquete is None:
+            raise ValueError(f"No existe un paquete con código {codigo}.")
+        paquete.reservar(cantidad)
+        return paquete

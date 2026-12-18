@@ -1,0 +1,4 @@
+Prueba practica POO II - Version B - Papelería Azuay
+modelo.py y vista.py ya estan listos: NO los modifique.
+Complete controlador.py (TODO 1 a 9) y main.py (TODO 10 a 12).
+Ejecute: python main.py

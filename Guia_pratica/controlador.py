@@ -1,37 +1,46 @@
-class Controlador:
+from grafico_plotly import mostrar_grafico_cupos
+
+
+class ControladorPaquetes:
     def __init__(self, modelo, vista):
         self.modelo = modelo
         self.vista = vista
 
         self.vista.btn_registrar.clicked.connect(self.registrar)
-        self.vista.btn_prestar.clicked.connect(self.prestar)
+        self.vista.btn_reservar.clicked.connect(self.reservar)
         self.vista.btn_grafico.clicked.connect(self.ver_grafico)
 
-        self.vista.mostrar(self.modelo.libros)
+        self.modelo.cargar_iniciales()
+        self.vista.mostrar_tabla(self.modelo.paquetes)
 
     def registrar(self):
         try:
-            titulo, autor, ejemplares = self.vista.pedir_registro()
-            nuevo = self.modelo.registrar(titulo, autor, ejemplares)
-            self.vista.mostrar(self.modelo.libros)
-            self.vista.limpiar_registro()
-            self.vista.mensaje(f"Registrado con el código {nuevo.codigo}.")
+            destino, precio, cupos = self.vista.datos_registro()
+            paquete = self.modelo.registrar(destino, precio, cupos)
         except ValueError as e:
-            self.vista.error(str(e))
+            self.vista.mostrar_error(str(e))
+            return
 
-    def prestar(self):
+        self.vista.mostrar_tabla(self.modelo.paquetes)
+        self.vista.limpiar_registro()
+        self.vista.mostrar_info(f"Paquete registrado con el código {paquete.codigo}.")
+
+    def reservar(self):
         try:
-            codigo, cantidad = self.vista.pedir_operacion()
-            libro = self.modelo.buscar(codigo)
+            codigo, cantidad = self.vista.datos_reserva()
             if not self.vista.confirmar(
-                f"«{libro.titulo}» · cantidad: {cantidad}\n¿Confirma la operación «Prestar»?"
+                f"¿Confirmar reserva de {cantidad} cupo(s) para el paquete {codigo}?"
             ):
                 return
-            libro = self.modelo.prestar(codigo, cantidad)
-            self.vista.mostrar(self.modelo.libros)
-            self.vista.mensaje(f"Listo. Quedan {libro.ejemplares} ejemplares.")
+            paquete = self.modelo.reservar_cupos(codigo, cantidad)
         except ValueError as e:
-            self.vista.error(str(e))
+            self.vista.mostrar_error(str(e))
+            return
+
+        self.vista.mostrar_tabla(self.modelo.paquetes)
+        self.vista.mostrar_info(
+            f"Reserva realizada. Quedan {paquete.cupos} cupos en {paquete.destino}."
+        )
 
     def ver_grafico(self):
-        self.vista.mostrar_grafico(self.modelo.libros)
+        mostrar_grafico_cupos(self.modelo.paquetes)
