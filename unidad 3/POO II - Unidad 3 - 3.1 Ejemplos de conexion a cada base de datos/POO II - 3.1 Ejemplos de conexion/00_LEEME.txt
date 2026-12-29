@@ -1,0 +1,75 @@
+POO II - UNIDAD 3 - TEMA 3.1 PROVEEDORES DE DATOS BASADOS EN SQL
+Ejemplos de conexión: un archivo .py por motor
+==================================================================
+
+ARCHIVOS
+  01_conexion_sqlite.py          SQLite (sqlite3, viene con Python)
+  02_conexion_mysql.py           MySQL / MariaDB (mysql-connector-python)
+  03_conexion_postgresql.py      PostgreSQL (psycopg 3)
+  04_conexion_sqlserver.py       SQL Server (pyodbc + ODBC Driver 18)
+  05_conexion_oracle.py          Oracle Database (oracledb, modo Thin)
+  06_conexion_qt_qsqldatabase.py La misma conexión con PyQt6 (QSqlDatabase)
+
+INSTALAR LOS CONECTORES (una sola vez)
+  pip install PyQt6 mysql-connector-python "psycopg[binary]" pyodbc oracledb
+
+DATOS QUE USAN TODOS LOS EJEMPLOS
+  Base: cooperativa    Usuario: poo2    Clave: poo2clave
+  (SQL Server: Poo2clave!  porque exige contraseña fuerte)
+
+  Motor        Puerto   Cómo se levanta en el laboratorio
+  SQLite       -        Nada: es un archivo .db
+  MySQL        3306     XAMPP (MariaDB), MySQL Installer o Docker
+  PostgreSQL   5432     Instalador de postgresql.org o Docker
+  SQL Server   1433     SQL Server Express/Developer o Docker
+  Oracle       1521     Oracle Database Free (instalador o Docker)
+
+------------------------------------------------------------------
+CREAR LA BASE Y EL USUARIO EN CADA MOTOR
+------------------------------------------------------------------
+MySQL / MariaDB (como root, en phpMyAdmin o en la consola mysql):
+  CREATE DATABASE cooperativa;
+  CREATE USER 'poo2'@'localhost' IDENTIFIED BY 'poo2clave';
+  GRANT ALL ON cooperativa.* TO 'poo2'@'localhost';
+
+PostgreSQL (como postgres, en pgAdmin o psql):
+  CREATE USER poo2 WITH PASSWORD 'poo2clave';
+  CREATE DATABASE cooperativa OWNER poo2;
+
+SQL Server (como sa, en SSMS):
+  CREATE DATABASE cooperativa;
+  CREATE LOGIN poo2 WITH PASSWORD = 'Poo2clave!';
+  USE cooperativa;
+  CREATE USER poo2 FOR LOGIN poo2;
+  ALTER ROLE db_owner ADD MEMBER poo2;
+
+Oracle Database Free (como SYSTEM, conectado al servicio FREEPDB1,
+en SQL Developer o sqlplus system@localhost:1521/FREEPDB1):
+  CREATE USER poo2 IDENTIFIED BY poo2clave;
+  GRANT CREATE SESSION, CREATE TABLE, CREATE SEQUENCE TO poo2;
+  ALTER USER poo2 QUOTA UNLIMITED ON USERS;
+  (En Oracle no se crea una "base": cada usuario tiene su propio esquema.)
+
+------------------------------------------------------------------
+OPCIONAL: LEVANTAR LOS SERVIDORES CON DOCKER
+------------------------------------------------------------------
+MySQL:
+  docker run -d --name mysql-poo2 -p 3306:3306 -e MYSQL_ROOT_PASSWORD=root
+    -e MYSQL_DATABASE=cooperativa -e MYSQL_USER=poo2 -e MYSQL_PASSWORD=poo2clave mysql:8.4
+PostgreSQL:
+  docker run -d --name pg-poo2 -p 5432:5432 -e POSTGRES_USER=poo2
+    -e POSTGRES_PASSWORD=poo2clave -e POSTGRES_DB=cooperativa postgres:16
+SQL Server (luego crear el login poo2 con el script de arriba):
+  docker run -d --name mssql-poo2 -p 1433:1433 -e ACCEPT_EULA=Y
+    -e MSSQL_SA_PASSWORD=Poo2clave! mcr.microsoft.com/mssql/server:2022-latest
+Oracle Database Free (tarda unos minutos la primera vez; usuario SYSTEM):
+  docker run -d --name oracle-poo2 -p 1521:1521 -e ORACLE_PWD=Clave123
+    container-registry.oracle.com/database/free:latest
+(Escriba cada comando en una sola línea.)
+
+ERRORES COMUNES
+  Connection refused / DPY-6005 ... el servidor está apagado o el puerto es otro
+  Access denied / password failed .. usuario o clave incorrectos
+  Unknown database / does not exist  la base no está creada
+  Driver not loaded (PyQt) ......... faltan las librerías cliente del motor
+  Can't open lib 'ODBC Driver 18' .. falta instalar el controlador ODBC de Microsoft
