@@ -53,4 +53,4 @@ class GestorPaquetes:
         if paquete is None:
             raise ValueError(f"No existe un paquete con código {codigo}.")
         paquete.reservar(cantidad)
-        return paquete
+        return paquete    
