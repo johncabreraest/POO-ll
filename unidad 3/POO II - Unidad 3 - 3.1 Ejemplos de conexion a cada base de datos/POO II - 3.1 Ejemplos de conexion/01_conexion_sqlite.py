@@ -23,6 +23,20 @@ def main():
         cursor.execute("SELECT sqlite_version()")
         print("Versión del motor:", cursor.fetchone()[0])
         cursor.close()
+        #CREAR TABLA
+        cursor = conexion.cursor()
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS usuarios (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                nombre TEXT NOT NULL,
+                apellido TEXT NOT NULL,
+                correo TEXT UNIQUE NOT NULL,
+                direccion TEXT NOT NULL,
+                edad INTEGER NOT NULL
+            )
+        """)
+        print("Tabla 'usuarios' creada o ya existía.")
+        cursor.close()
 
     except sqlite3.Error as error:
         print("No se pudo conectar:", error)
