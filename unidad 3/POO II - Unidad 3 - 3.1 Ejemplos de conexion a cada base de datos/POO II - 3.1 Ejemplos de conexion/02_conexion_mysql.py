@@ -1,46 +1,72 @@
-"""
-POO II - Unidad 3 - Tema 3.1 Proveedores de datos basados en SQL
-Ejemplo 2: conexión a MySQL o MariaDB con mysql-connector-python.
-
-Instalar el conector:   pip install mysql-connector-python
-Necesita un servidor MySQL/MariaDB encendido (XAMPP, MySQL Installer o Docker)
-y una base y un usuario creados (ver 00_LEEME.txt).
-Puerto por defecto: 3306.
-"""
 import mysql.connector
-from mysql.connector import Error
 
-DATOS = {
+CONFIG = {
     "host": "localhost",
     "port": 3306,
-    "user": "poo2",
-    "password": "poo2clave",
-    "database": "cooperativa",
+    "user": "root",
+    "password": "Pancho22.",
 }
-
 
 def main():
     conexion = None
     try:
-        # 1. Conectar al servidor
-        conexion = mysql.connector.connect(**DATOS)
-        print("Conectado a MySQL/MariaDB en", DATOS["host"], "- base:", DATOS["database"])
-
-        # 2. Probar la conexión
+        # 1. Conectar al servidor MySQL
+        conexion = mysql.connector.connect(**CONFIG)
         cursor = conexion.cursor()
+        print("Conectado a MySQL")
+
+        # 2. Versión del motor
         cursor.execute("SELECT VERSION()")
-        print("Versión del servidor:", cursor.fetchone()[0])
+        print("Versión del motor:", cursor.fetchone()[0])
+
+        # 3. Crear la base de datos si no existe y usarla
+        cursor.execute("CREATE DATABASE IF NOT EXISTS cooperativa")
+        cursor.execute("USE cooperativa")
+
+        # 4. Crear la tabla usuarios
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS usuarios (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                nombre VARCHAR(100) NOT NULL,
+                apellido VARCHAR(100) NOT NULL,
+                correo VARCHAR(150) UNIQUE NOT NULL,
+                direccion VARCHAR(200) NOT NULL,
+                edad INT NOT NULL
+            )
+        """)
+
+        # 5. Insertar los 5 registros
+        usuarios = [
+            ("Ana", "Pérez", "ana.perez@mail.com", "Av. Solano 120", 22),
+            ("Luis", "Mora", "luis.mora@mail.com", "Calle Larga 45", 25),
+            ("Rosa", "Quito", "rosa.quito@mail.com", "Av. Ordóñez Lasso 300", 21),
+            ("Carlos", "Vega", "carlos.vega@mail.com", "Remigio Crespo 88", 28),
+            ("María", "León", "maria.leon@mail.com", "Av. de las Américas 512", 24),
+        ]
+        cursor.executemany(
+            """
+            INSERT IGNORE INTO usuarios (nombre, apellido, correo, direccion, edad)
+            VALUES (%s, %s, %s, %s, %s)
+            """,
+            usuarios,
+        )
+        conexion.commit()
+        print("Registros insertados/verificados correctamente\n")
+
+        # 6. Mostrar los datos
+        cursor.execute("SELECT * FROM usuarios")
+        for fila in cursor.fetchall():
+            print(fila)
+
         cursor.close()
 
-    except Error as error:
+    except mysql.connector.Error as error:
         print("No se pudo conectar:", error)
 
     finally:
-        # 3. Cerrar
         if conexion is not None and conexion.is_connected():
             conexion.close()
-            print("Conexión cerrada")
-
+            print("\nConexión cerrada")
 
 if __name__ == "__main__":
     main()

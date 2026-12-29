@@ -23,6 +23,7 @@ def main():
         cursor.execute("SELECT sqlite_version()")
         print("Versión del motor:", cursor.fetchone()[0])
         cursor.close()
+        
         #CREAR TABLA
         cursor = conexion.cursor()
         cursor.execute("""
@@ -35,7 +36,6 @@ def main():
                 edad INTEGER NOT NULL
             )
         """)
-        print("Tabla 'usuarios' creada o ya existía.")
         cursor.close()
 
     except sqlite3.Error as error:
